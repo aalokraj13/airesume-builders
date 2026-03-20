@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ResumeForge — AI-Powered Resume Builder</title>
+  <meta name="description" content="Build ATS-optimized resumes with AI assistance. Multiple templates, live preview, PDF export." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body data-theme="light" data-template="minimal">
+
+<!-- ══════════════════════════════════════════
+     HEADER / NAVBAR
+══════════════════════════════════════════ -->
+<header class="app-header">
+  <div class="header-inner">
+    <div class="logo">
+      <span class="logo-icon">⬡</span>
+      <span class="logo-text">ResumeForge</span>
+      <span class="logo-badge">AI</span>
+    </div>
+    <nav class="header-nav">
+      <button class="nav-btn active" data-tab="builder">Builder</button>
+      <button class="nav-btn" data-tab="cover">Cover Letter</button>
+      <button class="nav-btn premium-btn" data-tab="premium">⚡ Premium</button>
+    </nav>
+    <div class="header-actions">
+      <button class="icon-btn" id="darkModeToggle" title="Toggle Dark Mode">🌙</button>
+      <button class="btn-secondary" id="saveBtn">💾 Save</button>
+      <button class="btn-primary" id="downloadPdfBtn">⬇ Download PDF</button>
+    </div>
+  </div>
+</header>
+
+<!-- ══════════════════════════════════════════
+     MAIN APP LAYOUT
+══════════════════════════════════════════ -->
+<main class="app-layout" id="builderTab">
+
+  <!-- ── LEFT: FORM PANEL ── -->
+  <aside class="form-panel" id="formPanel">
+
+    <!-- ATS Score Bar -->
+    <div class="ats-bar">
+      <div class="ats-score-wrap">
+        <span class="ats-label">ATS Score</span>
+        <span class="ats-value" id="atsScore">0</span>
+        <span class="ats-max">/100</span>
+      </div>
+      <div class="ats-track">
+        <div class="ats-fill" id="atsFill" style="width:0%"></div>
+      </div>
+      <button class="ats-hint-btn" id="atsHintBtn">View Suggestions</button>
+    </div>
+
+    <!-- Template Switcher -->
+    <div class="template-switcher">
+      <span class="section-label">Template</span>
+      <div class="template-pills">
+        <button class="pill active" data-tpl="minimal">Minimal</button>
+        <button class="pill" data-tpl="professional">Professional</button>
+        <button class="pill" data-tpl="modern">Modern ⚡</button>
+      </div>
+    </div>
+
+    <!-- Form Sections (draggable) -->
+    <div class="form-sections" id="formSections">
+
+      <!-- PERSONAL INFO -->
+      <div class="form-section" data-section="personal">
+        <div class="section-header">
+          <span class="section-icon">👤</span>
+          <h3>Personal Info</h3>
+          <span class="drag-handle">⠿</span>
+        </div>
+        <div class="section-body">
+          <div class="field-row">
+            <div class="field">
+              <label>Full Name *</label>
+              <input type="text" id="fullName" placeholder="John Doe" oninput="updatePreview()" />
+            </div>
+          </div>
+          <div class="field-row two-col">
+            <div class="field">
+              <label>Email *</label>
+              <input type="email" id="email" placeholder="john@email.com" oninput="updatePreview()" />
+            </div>
+            <div class="field">
+              <label>Phone</label>
+              <input type="tel" id="phone" placeholder="+91 99999 99999" oninput="updatePreview()" />
+            </div>
+          </div>
+          <div class="field-row two-col">
+            <div class="field">
+              <label>LinkedIn</label>
+              <input type="text" id="linkedin" placeholder="linkedin.com/in/johndoe" oninput="updatePreview()" />
+            </div>
+            <div class="field">
+              <label>Portfolio / Website</label>
+              <input type="text" id="portfolio" placeholder="johndoe.com" oninput="updatePreview()" />
+            </div>
+          </div>
+          <div class="field">
+            <label>Location</label>
+            <input type="text" id="location" placeholder="Mumbai, India" oninput="updatePreview()" />
+          </div>
+          <div class="field">
+            <label>Job Title / Role</label>
+            <input type="text" id="jobTitle" placeholder="Senior Software Engineer" oninput="updatePreview()" />
+          </div>
+          <div class="field">
+            <div class="field-label-row">
+              <label>Professional Summary</label>
+              <button class="ai-btn" onclick="generateSummary()">✨ AI Generate</button>
+            </div>
+            <textarea id="summary" rows="4" placeholder="Write a compelling summary..." oninput="updatePreview()"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- SKILLS -->
+      <div class="form-section" data-section="skills">
+        <div class="section-header">
+          <span class="section-icon">⚡</span>
+          <h3>Skills</h3>
+          <span class="drag-handle">⠿</span>
+        </div>
+        <div class="section-body">
+          <div class="field">
+            <div class="field-label-row">
+              <label>Skills (press Enter to add)</label>
+              <button class="ai-btn" onclick="suggestSkills()">✨ AI Suggest</button>
+            </div>
+            <div class="skills-input-wrap">
+              <input type="text" id="skillInput" placeholder="e.g. JavaScript" onkeydown="handleSkillInput(event)" />
+              <button class="add-btn" onclick="addSkill()">Add</button>
+            </div>
+            <div class="skills-tags" id="skillsTags"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- WORK EXPERIENCE -->
+      <div class="form-section" data-section="experience">
+        <div class="section-header">
+          <span class="section-icon">💼</span>
+          <h3>Work Experience</h3>
+          <button class="add-section-btn" onclick="addExperience()">+ Add</button>
+          <span class="drag-handle">⠿</span>
+        </div>
+        <div class="section-body" id="experienceList">
+          <!-- Dynamic experience entries -->
+        </div>
+      </div>
+
+      <!-- EDUCATION -->
+      <div class="form-section" data-section="education">
+        <div class="section-header">
+          <span class="section-icon">🎓</span>
+          <h3>Education</h3>
+          <button class="add-section-btn" onclick="addEducation()">+ Add</button>
+          <span class="drag-handle">⠿</span>
+        </div>
+        <div class="section-body" id="educationList">
+          <!-- Dynamic education entries -->
+        </div>
+      </div>
+
+      <!-- PROJECTS -->
+      <div class="form-section" data-section="projects">
+        <div class="section-header">
+          <span class="section-icon">🚀</span>
+          <h3>Projects</h3>
+          <button class="add-section-btn" onclick="addProject()">+ Add</button>
+          <span class="drag-handle">⠿</span>
+        </div>
+        <div class="section-body" id="projectList">
+          <!-- Dynamic project entries -->
+        </div>
+      </div>
+
+      <!-- CERTIFICATIONS -->
+      <div class="form-section" data-section="certifications">
+        <div class="section-header">
+          <span class="section-icon">🏅</span>
+          <h3>Certifications</h3>
+          <button class="add-section-btn" onclick="addCertification()">+ Add</button>
+          <span class="drag-handle">⠿</span>
+        </div>
+        <div class="section-body" id="certificationList">
+          <!-- Dynamic certification entries -->
+        </div>
+      </div>
+
+    </div><!-- /form-sections -->
+  </aside>
+
+  <!-- ── RIGHT: LIVE PREVIEW PANEL ── -->
+  <section class="preview-panel" id="previewPanel">
+    <div class="preview-toolbar">
+      <span class="preview-label">Live Preview</span>
+      <div class="preview-actions">
+        <button class="icon-btn" id="zoomOut" title="Zoom Out">−</button>
+        <span class="zoom-val" id="zoomVal">100%</span>
+        <button class="icon-btn" id="zoomIn" title="Zoom In">+</button>
+        <button class="btn-secondary sm" onclick="shareResume()">🔗 Share</button>
+      </div>
+    </div>
+    <div class="preview-scroll">
+      <div class="resume-paper" id="resumePaper">
+        <!-- Live resume renders here -->
+        <div class="empty-state">
+          <div class="empty-icon">📄</div>
+          <p>Start filling the form to see your resume appear here!</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ══════════════════════════════════════════
+     COVER LETTER TAB
+══════════════════════════════════════════ -->
+<div class="tab-content hidden" id="coverTab">
+  <div class="cover-wrap">
+    <div class="cover-form">
+      <h2>Cover Letter Generator</h2>
+      <div class="field">
+        <label>Job Title You're Applying For</label>
+        <input type="text" id="coverJobTitle" placeholder="Frontend Developer at Google" />
+      </div>
+      <div class="field">
+        <label>Company Name</label>
+        <input type="text" id="coverCompany" placeholder="Google" />
+      </div>
+      <div class="field">
+        <label>Key Achievements (optional)</label>
+        <textarea id="coverAchievements" rows="3" placeholder="Reduced load time by 40%..."></textarea>
+      </div>
+      <button class="btn-primary full-width" onclick="generateCoverLetter()">✨ Generate Cover Letter</button>
+    </div>
+    <div class="cover-output">
+      <div class="cover-result" id="coverResult">
+        <p class="placeholder-text">Your AI-generated cover letter will appear here...</p>
+      </div>
+      <button class="btn-secondary full-width" id="copyCoverBtn" onclick="copyCoverLetter()" style="display:none">📋 Copy to Clipboard</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     PREMIUM MODAL
+══════════════════════════════════════════ -->
+<div class="tab-content hidden" id="premiumTab">
+  <div class="premium-page">
+    <div class="premium-hero">
+      <span class="premium-glow">⚡</span>
+      <h2>Unlock ResumeForge Premium</h2>
+      <p>Everything you need to land your dream job</p>
+    </div>
+    <div class="pricing-cards">
+      <div class="pricing-card">
+        <h3>Free</h3>
+        <div class="price">₹0</div>
+        <ul>
+          <li>✓ 1 Resume Template</li>
+          <li>✓ PDF Export (with watermark)</li>
+          <li>✓ Basic ATS Score</li>
+          <li>✗ AI Features</li>
+          <li>✗ Premium Templates</li>
+        </ul>
+        <button class="btn-secondary">Current Plan</button>
+      </div>
+      <div class="pricing-card featured">
+        <div class="popular-badge">Most Popular</div>
+        <h3>Pro</h3>
+        <div class="price">₹299<span>/mo</span></div>
+        <ul>
+          <li>✓ All 3 Templates</li>
+          <li>✓ No Watermark PDF</li>
+          <li>✓ AI Summary Generator</li>
+          <li>✓ AI Skill Suggestions</li>
+          <li>✓ Cover Letter Generator</li>
+          <li>✓ ATS Optimization</li>
+          <li>✓ Shareable Link</li>
+        </ul>
+        <button class="btn-primary" onclick="alert('Payment gateway integration needed!')">Get Pro</button>
+      </div>
+    </div>
+    <!-- AdSense Placeholder -->
+    <div class="adsense-placeholder">
+      <span>Advertisement</span>
+      <!-- Replace with actual AdSense code -->
+      <!-- <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script> -->
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     ATS SUGGESTIONS MODAL
+══════════════════════════════════════════ -->
+<div class="modal-overlay hidden" id="atsModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>ATS Optimization Report</h3>
+      <button class="close-btn" onclick="closeAtsModal()">✕</button>
+    </div>
+    <div class="modal-body" id="atsModalBody">
+      <!-- Dynamic content -->
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     AI LOADING OVERLAY
+══════════════════════════════════════════ -->
+<div class="ai-loading hidden" id="aiLoading">
+  <div class="ai-loader">
+    <div class="loader-dots">
+      <span></span><span></span><span></span>
+    </div>
+    <p id="aiLoadingText">AI is thinking...</p>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     TOAST NOTIFICATIONS
+══════════════════════════════════════════ -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- Scripts -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
